@@ -526,6 +526,7 @@ function App() {
           <div className="field-grid">
             <TextArea
               label="Locations"
+              preserveFormatting
               value={project.inputs.locations.join('\n')}
               onChange={(value) =>
                 updateProject((current) => ({
@@ -540,6 +541,7 @@ function App() {
             />
             <TextArea
               label="Cast and performance setup"
+              preserveFormatting
               value={project.inputs.cast.join('\n')}
               onChange={(value) =>
                 updateProject((current) => ({
@@ -658,6 +660,7 @@ function App() {
                   />
                   <Field
                     label="Tags"
+                    preserveFormatting
                     value={prompt.tags.join(', ')}
                     onChange={(value) =>
                       updateProject((current) => ({
@@ -850,6 +853,7 @@ function App() {
           </div>
           <TextArea
             label="Working notes"
+            preserveFormatting
             value={project.notes.join('\n')}
             onChange={(value) =>
               updateProject((current) => ({
@@ -1099,6 +1103,7 @@ function SceneEditor({
             <TextArea label="Prompt" value={shot.prompt} onChange={(value) => onUpdateShot(shot.id, { prompt: value })} />
             <Field
               label="Tags"
+              preserveFormatting
               value={shot.tags.join(', ')}
               onChange={(value) => onUpdateShot(shot.id, { tags: splitCommaList(value) })}
             />
@@ -1181,13 +1186,30 @@ type FieldProps = {
   value: string
   onChange: (value: string) => void
   type?: 'text' | 'number'
+  preserveFormatting?: boolean
 }
 
-function Field({ label, value, onChange, type = 'text' }: FieldProps) {
+function useEditorValue(value: string, onChange: (value: string) => void, preserveFormatting: boolean) {
+  const [draft, setDraft] = useState<string | null>(null)
+
+  return {
+    value: draft ?? value,
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const nextValue = event.target.value
+      if (preserveFormatting) setDraft(nextValue)
+      onChange(nextValue)
+    },
+    onBlur: () => setDraft(null),
+  }
+}
+
+function Field({ label, value, onChange, type = 'text', preserveFormatting = false }: FieldProps) {
+  const editor = useEditorValue(value, onChange, preserveFormatting)
+
   return (
     <label className="field">
       <span>{label}</span>
-      <input type={type} value={value} onChange={(event) => onChange(event.target.value)} />
+      <input type={type} {...editor} />
     </label>
   )
 }
@@ -1196,13 +1218,16 @@ type TextAreaProps = {
   label: string
   value: string
   onChange: (value: string) => void
+  preserveFormatting?: boolean
 }
 
-function TextArea({ label, value, onChange }: TextAreaProps) {
+function TextArea({ label, value, onChange, preserveFormatting = false }: TextAreaProps) {
+  const editor = useEditorValue(value, onChange, preserveFormatting)
+
   return (
     <label className="field field-textarea">
       <span>{label}</span>
-      <textarea rows={5} value={value} onChange={(event) => onChange(event.target.value)} />
+      <textarea rows={5} {...editor} />
     </label>
   )
 }

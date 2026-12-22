@@ -8,7 +8,7 @@ export const sampleMusicVideoProject: MusicVideoProjectPackage = createMusicVide
     status: 'ready-for-review',
     inputs: {
       songTitle: 'Neon Run',
-      artist: 'Axylusion',
+      artist: 'Demo Artist',
       runtimeSeconds: 214,
       bpm: 124,
       keySignature: 'F# minor',
